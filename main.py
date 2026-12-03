@@ -35,21 +35,29 @@ from pathlib import Path
 
 ENTRY = "Me and the Guy Who Decides If I Get Paid"
 
+# The bounty gate, from the task brief: one group chat name, a single
+# line, 1-140 characters. Anything outside that is rejected before
+# anything is written, so a bad entry can never reach the grader.
+MIN_CHARS = 1
 MAX_CHARS = 140
 
 
-def check(entry):
-    """Enforce the bounty gate before writing anything."""
-    if not entry or entry != entry.strip():
+def validate(entry):
+    """Enforce the 1-140 char, single-line gate before writing anything."""
+    if not isinstance(entry, str) or not entry or entry != entry.strip():
         raise ValueError("entry must be non-blank text with no edge whitespace")
     if "\n" in entry or "\r" in entry:
         raise ValueError("entry must be a single line")
-    if len(entry) > MAX_CHARS:
-        raise ValueError(f"entry is {len(entry)} chars, over the {MAX_CHARS} cap")
+    if not MIN_CHARS <= len(entry) <= MAX_CHARS:
+        raise ValueError(
+            f"entry is {len(entry)} chars, outside the "
+            f"{MIN_CHARS}-{MAX_CHARS} range"
+        )
 
 
 def main():
-    check(ENTRY)
+    # Gate first: refuse to write anything that fails the brief.
+    validate(ENTRY)
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
     target = out_dir / "entry.txt"
